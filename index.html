@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Teia de Aranha</title>
+    
+    <style>
+        body {
+            margin: 0;
+            background: white; 
+//*fundo branco para destacar a teia *//
+
+        }
+
+        canvas{
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    
+    <canvas id = "aranha"></canvas>
+
+    <script>
+        const canvas = document.getElementById("aranha"); // pega um elemento do HTML
+        const ctx = canvas.getContext("2d"); //ativa o modo desenho 
+
+        //Ajusta o tamanho da tela 
+        canvas.width = window.innerWidth; // Largura, na horizontal
+        canvas.height = window.innerHeight; // Altura, na vertical 
+
+        //centro da teia
+       let mouseX = canvas.width / 2; // posição x do mouse
+       let mouseY = canvas.height / 2; // posição y do mouse
+
+        //posição do mouse
+        canvas.addEventListener("mousemove", (e) => {
+            mouseX = e.clientX; // atualiza a posição x do mouse
+            mouseY = e.clientY; // atualiza a posição y do mouse
+         });
+
+
+        //configurando a teia 
+        const raios = 12;  // linhas que saem do meio 
+        const circulos = 8;  // pensando em uma teia os círculos são melhores
+
+        //pontas fixas 
+      const pontas = []; // array para armazenar as pontas da teia
+
+        for (let i = 0; i < raios; i++) {
+            const angulo = (i * Math.PI * 2) / raios; // calcula o angulo de cada linha
+
+            pontas.push({
+                x: canvas.width / 2 + Math.cos(angulo) * 300, // posição x da ponta
+                y: canvas.height / 2 + Math.sin(angulo) * 300 // posição y da ponta
+            });
+        }
+    
+        function desenharTeia() {
+            ctx.strokeStyle = "#000"; // cor da linha 
+//stroke contorno / style estilo (cor)
+
+         // desenho das linhas 
+         for (let i = 0; i < raios; i++) {
+            ctx.beginPath(); // inicia o caminho de desenho
+            ctx.moveTo(aranhaX, aranhaY); // move o ponto de partida para o centro
+            ctx.lineTo(pontas[i].x, pontas[i].y); // desenha uma linha do centro para a posição calculada
+            ctx.stroke(); // desenha a linha    
+         }
+
+//desenha os círculos
+           for (let c = 1; c<= circulos; c++) {
+            ctx.beginPath(); // inicia o caminho de desenho
+           
+            for (let i = 0; i<= raios;i++) {
+                const index = i % raios; 
+
+                const x =  aranhaX + (pontas[index].x - aranhaX) * (c / circulos); // calcula a posição x do círculo
+                const y =  aranhaY + (pontas[index].y - aranhaY) * (c / circulos); // calcula a posição y do círculo
+
+                if (i === 0) {
+                    ctx.moveTo(x, y); // move o ponto de partida para a posição do primeiro círculo
+                } else {
+                    ctx.lineTo(x, y); // desenha uma linha para a posição do próximo círculo
+                }
+            }
+            ctx.stroke(); // desenha o círculo
+           }
+        }
+
+
+ //Aranha 
+        let aranhaX = mouseX; // posição x da aranha
+        let aranhaY = mouseY; // posição y da aranha
+        let tempo = 0; // tempo para animar a aranha
+
+//Aranha
+        function desenharAranha() {
+         // corpo
+        ctx.beginPath(); // inicia o caminho de desenho
+        ctx.arc(aranhaX, aranhaY, 8, 0, Math.PI * 2); // desenha o corpo da aranha
+        ctx.fillStyle = "black"; // cor do corpo
+        ctx.fill(); // preenche o corpo da aranha
+
+ // cabeça
+         ctx.beginPath(); // inicia o caminho de desenho
+            ctx.arc(aranhaX, aranhaY - 10, 5, 0, Math.PI * 2); // desenha a cabeça da aranha
+            ctx.fill(); // preenche a cabeça da aranha
+
+//pernas
+        ctx.strokeStyle = "black"; // cor das pernas
+        
+        for (let i = -3; i <= 3; i++) {
+            ctx.beginPath (); // inicia o caminho de desenho
+            ctx.moveTo(aranhaX, aranhaY); // move o ponto de partida para o corpo da aranha
+            ctx.lineTo(aranhaX + i * 15, aranhaY + 15); // desenha uma linha para a posição da perna
+            ctx.stroke(); // desenha a perna
+
+            ctx.beginPath(); // inicia o caminho de desenho
+            ctx.moveTo(aranhaX, aranhaY); // move o ponto de partida
+            ctx.lineTo(aranhaX + i * 15, aranhaY - 15); // desenha uma linha para a posição da perna
+            ctx.stroke(); // desenha a perna
+        }
+        }
+
+        //Loop de animação 
+        function animar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // limpa a tela para redesenhar
+
+        aranhaX = mouseX;
+        aranhaY = mouseY;
+
+            desenharTeia(); // desenha a teia
+            desenharAranha(); // desenha a aranha
+
+            requestAnimationFrame(animar); // chama a função de animação novamente
+        }
+
+        animar();
+    </script>
+</body>
+</html> 
